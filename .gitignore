@@ -1,0 +1,12 @@
+# Raw and derived traffic data stay local
+data/*
+!data/README.md
+*.pcap
+*.pcapng
+devices/moniotr.csv
+
+outputs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

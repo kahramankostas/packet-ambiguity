@@ -1,0 +1,56 @@
+{
+ "devices": 18,
+ "sessions": 1522,
+ "packets": 254870,
+ "removed_devices": [
+  "August Doorbell Cam",
+  "Belkin Camera",
+  "Blipcare BP meter",
+  "Canary Camera",
+  "Google Chromecast",
+  "Google Chromecast Ultra",
+  "Google Home",
+  "Hello Barbie",
+  "Insteon Camera",
+  "Nest Dropcam",
+  "Ring Door Bell",
+  "Withings Aura sleep sensor",
+  "Withings Baby Monitor",
+  "Withings Smart scale",
+  "Withings scale WBS04"
+ ],
+ "ambiguous_test_share": 0.1775527454132622,
+ "accuracy": 0.6889111711442951,
+ "ceiling": 0.8736493114136619,
+ "error_share_on_ambiguous": 0.3494730112501221,
+ "spearman_with_f1": {
+  "ambiguity": {
+   "value": -0.45510835913312697,
+   "ci95": [
+    -0.7752498295597258,
+    0.03264081513407777
+   ]
+  },
+  "volume": {
+   "value": 0.3035622500562065,
+   "ci95": [
+    -0.29302787122854135,
+    0.7501641313531127
+   ]
+  },
+  "ambiguity_given_volume": {
+   "value": -0.38356080587510344,
+   "ci95": [
+    -0.7236007650593416,
+    0.219244200963173
+   ]
+  },
+  "volume_given_ambiguity": {
+   "value": 0.15311477832437342,
+   "ci95": [
+    -0.3852775432066487,
+    0.6631727651866712
+   ]
+  }
+ }
+}

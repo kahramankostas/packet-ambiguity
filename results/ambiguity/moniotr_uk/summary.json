@@ -1,0 +1,44 @@
+{
+ "devices": 23,
+ "sessions": 1279,
+ "packets": 133433,
+ "removed_devices": [
+  "firetv",
+  "insteon-hub",
+  "xiaomi-cleaner"
+ ],
+ "ambiguous_test_share": 0.097916807186628,
+ "accuracy": 0.9061176770364153,
+ "ceiling": 0.9516611333028561,
+ "error_share_on_ambiguous": 0.5446103084005215,
+ "spearman_with_f1": {
+  "ambiguity": {
+   "value": -0.7312252964426879,
+   "ci95": [
+    -0.914343695402561,
+    -0.4311393950636388
+   ]
+  },
+  "volume": {
+   "value": 0.3656126482213439,
+   "ci95": [
+    -0.016985393892911007,
+    0.6865172062860931
+   ]
+  },
+  "ambiguity_given_volume": {
+   "value": -0.683762146883429,
+   "ci95": [
+    -0.9133810568674822,
+    -0.2704261667173239
+   ]
+  },
+  "volume_given_ambiguity": {
+   "value": -0.092911460369898,
+   "ci95": [
+    -0.5180520656125328,
+    0.3996629831560839
+   ]
+  }
+ }
+}

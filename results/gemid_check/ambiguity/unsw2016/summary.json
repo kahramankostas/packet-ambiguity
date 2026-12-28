@@ -1,0 +1,45 @@
+{
+ "devices": 22,
+ "sessions": 937,
+ "packets": 164491,
+ "removed_devices": [
+  "Blipcare BP meter",
+  "Canary Camera",
+  "Google Chromecast",
+  "Nest Dropcam"
+ ],
+ "ambiguous_test_share": 0.2856569660346159,
+ "accuracy": 0.8259844003623299,
+ "ceiling": 0.8419791964301998,
+ "error_share_on_ambiguous": 0.9018306316377864,
+ "spearman_with_f1": {
+  "ambiguity": {
+   "value": -0.8565782044042916,
+   "ci95": [
+    -0.9623287671232874,
+    -0.599535469590377
+   ]
+  },
+  "volume": {
+   "value": 0.3569613245987091,
+   "ci95": [
+    -0.08471780284820274,
+    0.7085021949486825
+   ]
+  },
+  "ambiguity_given_volume": {
+   "value": -0.8773898223448706,
+   "ci95": [
+    -0.9658737050356735,
+    -0.6487899511238642
+   ]
+  },
+  "volume_given_ambiguity": {
+   "value": 0.4956585130544942,
+   "ci95": [
+    -0.021408792629271513,
+    0.7554815349683804
+   ]
+  }
+ }
+}

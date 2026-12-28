@@ -1,0 +1,4 @@
+packets in the enlarged set: 324000
+not in the real data: 270013
+of these, with TCP and UDP fields: 0.1971
+real packets with TCP and UDP fields: 0
