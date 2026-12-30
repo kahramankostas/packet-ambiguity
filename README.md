@@ -15,7 +15,7 @@ cleaning can reduce the errors that it causes.
     </td>
     <td width="320" align="center" valign="middle">
       <a href="HITCHHIKERS_GUIDE.md">
-        <img src="dontpanic.png" alt="Don't Panic - Hitchhiker's Guide to IoT Packet Ambiguity" width="260">
+        <img src="dontpanic.png" alt="Don't Panic - Hitchhiker's Guide to IoT Packet Ambiguity" width="300">
       </a>
     </td>
   </tr>
