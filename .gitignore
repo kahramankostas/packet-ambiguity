@@ -10,3 +10,7 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+
+# Packets generated with CTGAN, and the log of the run
+results/augmentation/generated/
+results/augmentation/log.txt

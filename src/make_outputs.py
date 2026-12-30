@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Figs. 1 and 2 and the LaTeX rows of Tables I and II from results/.
+"""Build Figs. 1 to 3 and the LaTeX rows of Tables I and II from results/.
 
     python src/make_outputs.py
 
@@ -91,9 +91,26 @@ def figure2():
     fig.savefig(OUT / "volume.pdf")
 
 
+def figure3():
+    d = pd.read_csv(RES / "augmentation" / "scores.csv")
+    fig, ax = plt.subplots(figsize=(3.4, 2.5), layout="constrained")
+    styles = [("ctgan", "CTGAN", "#1F5FA8", "o", "-"), ("undersampling", "Undersampling only", "#2A7A6B", "^", "-"),
+              ("ros", "ROS", "#C05A00", "s", "--"), ("smote", "SMOTE", "#7B3F8C", "D", "--")]
+    for method, name, color, marker, ls in styles:
+        g = d[d.method == method]
+        big = method == "ctgan"  # the two upper curves overlap, so CTGAN is drawn as a wide line below
+        ax.plot(g["size"] / 1000, 100 * g.macro_f1, color=color, marker=marker, ls=ls, ms=7 if big else 4, lw=3 if big else 1.2,
+                alpha=.45 if big else 1, mec="white", mew=.4, label=name)
+    ax.axhline(100 * d[d.method == "none"].macro_f1.iloc[0], color="black", lw=1, ls=":", label="No change", zorder=1)
+    ax.set(xlabel="Target size per device (thousand packets)", ylabel="Packet-level macro F1 (%)", xlim=(.5, 12.5), ylim=(59, 68), xticks=[1, 2, 4, 6, 8, 10, 12])
+    grid(ax)
+    fig.legend(loc="outside lower center", ncols=3, handletextpad=.4, columnspacing=.9, handlelength=2.2)
+    fig.savefig(OUT / "augmentation.pdf")
+
+
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
     plt.rcParams.update({"font.size": 8, "axes.labelsize": 8.5, "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5,
                          "legend.frameon": False, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
-    table1(), table2(), figure1(), figure2()
+    table1(), table2(), figure1(), figure2(), figure3()
     print("written to", OUT)

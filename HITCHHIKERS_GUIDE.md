@@ -41,7 +41,7 @@ Use this table whenever you are reading [main.pdf](main.pdf) and want to jump st
 | **Sec. IV-A & IV-B** — **Table I & Fig. 1** | Ambiguity share, accuracy vs. ceiling, error share, Spearman & partial Spearman + 4,000-bootstrap CIs | [src/ambiguity.py](src/ambiguity.py), [src/make_outputs.py#L34-L72](src/make_outputs.py#L34-L72) | [outputs/results.tex](outputs/results.tex), [outputs/devices.pdf](outputs/devices.pdf) |
 | **Sec. IV-C** — **Fig. 2** (Where More Data Helps) | Training on 10%–100% of sessions; tracking accuracy separately on ambiguous vs. unambiguous test packets | [src/volume.py](src/volume.py), [src/make_outputs.py#L75-L91](src/make_outputs.py#L75-L91) | `results/volume/*/volume.csv`, [outputs/volume.pdf](outputs/volume.pdf) |
 | **Sec. IV-D** — **Table II** (Interventions & Sessions) | ROS, SMOTE, `cap_1000`, `drop_ambiguous`, `drop_random`, `majority_relabel` + session log-prob pooling | [src/interventions.py](src/interventions.py), [src/make_outputs.py#L49-L54](src/make_outputs.py#L49-L54) | `results/interventions/*/interventions.csv`, [outputs/interventions.tex](outputs/interventions.tex) |
-| **Sec. IV-D (end)** — CTGAN & Impossible Packets | Synthetic packet generation + checking for impossible simultaneous TCP+UDP packets | [src/ctgan_generate.py](src/ctgan_generate.py), [src/ctgan_check.py](src/ctgan_check.py), [src/augmentation.py](src/augmentation.py) | `results/ctgan/*`, `results/augmentation/*` |
+| **Sec. IV-D (end)** — **Fig. 3** (CTGAN & Impossible Packets) | CTGAN, ROS, SMOTE and undersampling at 7 target sizes + checking for impossible simultaneous TCP+UDP packets | [src/augmentation.py](src/augmentation.py), `figure3()` in [src/make_outputs.py](src/make_outputs.py) | `results/augmentation/*.csv` |
 | **Sec. V-B** — GeMID Feature Check | Re-running with 25 stable GeMID features extracted via `tshark` | [src/extract_gemid.py](src/extract_gemid.py), [src/featureset.py](src/featureset.py) | `results/gemid_check/*` |
 | **Sec. V-B** — Cross-Lab / Cross-Year Check | Train in US → test in UK (and vice versa); UNSW 2016 ↔ UNSW 2018 | [src/ambiguity.py#L47-L60](src/ambiguity.py#L47-L60), [run_all.sh#L18-L22](run_all.sh#L18-L22) | `results/ambiguity/{us_to_uk,uk_to_us,unsw2016_to_2018,unsw2018_to_2016}/` |
 
@@ -191,10 +191,10 @@ When you pool log-probabilities across all packets in a session:
 - **`majority_relabel` exposes a subtle trap:** it barely changed single-packet Macro F1 (`0.0` pts), **yet it crashes session accuracy by 1.2 to 20.2 points** (on Aalto: from **96.5% down to 76.3%**) because forcing ambiguous packets to 100% confidence on one device destroys the calibrated probability distribution needed when combining evidence across packets.
 - *Takeaway:* **Keep ambiguous packets in your training data, and combine predictions over a session.**
 
-#### The CTGAN Reality Check ([src/ctgan_generate.py](src/ctgan_generate.py), [src/ctgan_check.py](src/ctgan_check.py), [src/augmentation.py](src/augmentation.py))
-- Generating synthetic packets up to 12,000 per device with CTGAN leaves Decision Tree Macro F1 flat at **0.68** ([results/ctgan/macro_f1.csv](results/ctgan/macro_f1.csv)).
-- Worse, `tcp_and_udp()` in [src/ctgan_check.py#L24-L25](src/ctgan_check.py#L24-L25) checks `(x.TCP_dataofs > 0) & (x.UDP_len > 0)`: in the 3,500-packet-per-device set ([results/ctgan/check_3500.txt](results/ctgan/check_3500.txt)), **21.49% of newly generated packets have BOTH TCP and UDP fields > 0**—a physical impossibility (0% in real traffic)!
-- Note: [src/augmentation.py](src/augmentation.py) is a newer, cross-validated multi-size (1k–12k) harness comparing `undersampling`, `ros`, `smote`, and `ctgan` on the exact CV folds of Table II.
+#### The CTGAN Reality Check ([src/augmentation.py](src/augmentation.py))
+- Every device in the Aalto training folds is brought to the same number of packets (1,000 to 12,000), on the exact CV folds of Table II. CTGAN gives almost the same Macro F1 as undersampling alone (difference at most **0.1 points**). With 12,000 packets per device it reaches **66.0%**, the same as with no change ([results/augmentation/scores.csv](results/augmentation/scores.csv)). ROS and SMOTE stay 4.6 to 5.0 points lower from 4,000 packets on.
+- Why? Only **0.02%** of the generated packets have a feature vector that occurs in the real training data, compared with **83%** of the real test packets.
+- Worse, `check()` counts the packets with `(x.TCP_dataofs > 0) & (x.UDP_len > 0)`: **16%** of the generated packets have BOTH a TCP header length and a UDP length, which never happens in the real packets ([results/augmentation/generated.csv](results/augmentation/generated.csv)).
 
 ---
 
@@ -323,9 +323,9 @@ Aalto (IoT Sentinel) is the smallest, cleanest dataset (~108k packets, no window
      Remove-Item Env:FEATURES
      ```
 
-#### Side Quest B — CTGAN Augmentation Check (`sdv<2` required)
+#### Side Quest B — CTGAN Augmentation Check (own environment)
 ```bash
-pip install "sdv<2"
+pip install -r requirements-ctgan.txt   # separate environment, needs PyTorch, about three hours on four cores
 python src/augmentation.py data/aalto.csv.gz results/my_augmentation --repeats 2 --epochs 300 --workers 4
 ```
 *(Checkpoint-friendly: generated synthetic files are cached in `results/my_augmentation/generated/`, so if interrupted it resumes where it left off!)*

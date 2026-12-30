@@ -31,7 +31,7 @@ cleaning can reduce the errors that it causes.
 | `src/ambiguity.py` | Ambiguity, accuracy limit and correlations (Table I, Fig. 1) |
 | `src/volume.py` | Effect of more training data (Fig. 2) |
 | `src/interventions.py` | Oversampling, capping and cleaning (Table II) |
-| `src/ctgan_generate.py`, `src/ctgan_check.py` | The CTGAN test on Aalto (last paragraph of Section IV-D) |
+| `src/augmentation.py` | CTGAN compared with undersampling, ROS and SMOTE on Aalto (Fig. 3) |
 | `src/make_outputs.py` | Builds the figures and the table rows from `results/` |
 | `src/extract_gemid.py`, `src/featureset.py` | The check with GeMID features (Section V-B) |
 | `src/common.py` | Loading, cross-validation splits and models |
@@ -110,24 +110,39 @@ Add `--window-min 15` to the extraction for CIC and UNSW. The other options are 
 `gemid_stable` uses 25 of the 38 GeMID features. It leaves out 13 features that change with the connection or the
 clock, such as TCP sequence numbers and time differences.
 
-## CTGAN test
+## Check without payload entropy
 
-This test is older than the other experiments and is not part of `run_all.sh`. It needs `pip install "sdv<2"` (we checked the script with sdv 1.39).
+Payload entropy can hide ambiguity: some plugs in CIC repeat messages that differ between units of the same model, so
+their packets look unique. This check is not part of the submitted letter and not part of `run_all.sh`.
 
 ```
-python src/ctgan_generate.py train.csv generated.csv --size 12000
-python src/ctgan_check.py train.csv generated.csv --test test.csv
+FEATURES=iotdevid_noentropy python src/ambiguity.py data/aalto.csv.gz results/no_entropy/ambiguity/aalto --repeats 1
 ```
 
-- `train.csv` and `test.csv` hold one split of Aalto with the 30 features and a `Label` column. They are not
-  included. The test used an earlier version of the extracted features, without ARP packets and with a slightly
-  different payload length and entropy.
-- `results/ctgan/macro_f1.csv` holds the original scores of a decision tree. Without augmentation and with
-  12,000 packets per device, macro F1 is 0.68.
-- `results/ctgan/check_3500.txt` and `check_12000.txt` hold the output of `ctgan_check.py`. The letter reports
-  the set with 3,500 packets per device.
-- `ctgan_generate.py` is a cleaned version of the original notebook. CTGAN had no fixed seed, so a new run gives
-  other packets and slightly different numbers.
+`volume.py` and `interventions.py` work in the same way. The included results use one repeat and a forest that adds up its
+trees one by one to save memory, so a new run can differ slightly. Without entropy, 25% to 68% of the test packets are
+ambiguous and cause 77% to 98% of the errors.
+
+## CTGAN test (Fig. 3)
+
+This test is not part of `run_all.sh`, because it needs PyTorch and about three hours on four cores. Use a separate
+environment:
+
+```
+python3.10 -m venv ctgan-env && ctgan-env/bin/pip install -r requirements-ctgan.txt
+ctgan-env/bin/python src/augmentation.py data/aalto.csv.gz results/augmentation
+python src/make_outputs.py
+```
+
+It uses the folds and the decision tree of Table II. One CTGAN is trained per device and fold with the default
+settings of the library. The generated packets are kept in `results/augmentation/generated`, and an interrupted
+run continues from there.
+
+| File in `results/augmentation/` | Content |
+|---|---|
+| `scores.csv` | Macro F1 per method and target size (mean of two repeats); `none` is the unchanged training data |
+| `folds.csv` | The same for every fold |
+| `generated.csv` | Per device and fold: how many generated packets have a vector that is new, is ambiguous, or has both TCP and UDP fields |
 
 ## Notes
 

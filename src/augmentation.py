@@ -7,10 +7,11 @@ Uses the folds and the decision tree of Table II. Only the training folds are ch
 devices with more than S packets are sampled down to S. Devices with fewer packets keep all of them and are then
 left as they are (undersampling), filled up with copies (ros), with SMOTE (smote) or with CTGAN packets (ctgan).
 All four start from the same real packets. One CTGAN is trained per device and fold, on the real training packets
-of the device. Needs pip install "sdv<2". A CTGAN run is seeded per device, but other library versions can give
+of the device. Needs requirements-ctgan.txt. A CTGAN run is seeded per device, but other library versions can give
 other packets.
 
-Writes scores.csv, folds.csv (macro F1 per fold) and generated.csv (checks of the generated packets). The
+Writes scores.csv, folds.csv (macro F1 per fold) and generated.csv (checks of the generated packets;
+test_packets_seen is the share of real test packets of the fold whose vector occurs in the training data). The
 generated packets are kept in <out>/generated, so an interrupted run continues where it stopped."""
 import argparse, time, warnings, zlib
 from concurrent.futures import ProcessPoolExecutor
@@ -79,12 +80,13 @@ def enlarged(tr, folder, rep, k, size, method):
     return x, y
 
 
-def check(tr, folder, rep, k):
-    """Compare the generated packets with the real training packets."""
+def check(tr, te, folder, rep, k):
+    """Compare the generated packets, and the real test packets, with the real training packets."""
     vec = lambda d: pd.util.hash_pandas_object(d[F].astype(np.float32).round(6), index=False).values
     real = pd.DataFrame({"h": vec(tr), "label": tr.label.values})
     known, amb = set(real.h), real.groupby("h").label.nunique()
     amb = set(amb[amb > 1].index)
+    seen = np.mean([v in known for v in vec(te)])
     for i, (label, g) in enumerate(tr.groupby("label")):
         p = folder / f"r{rep}_k{k}_d{i:02d}.csv.gz"
         if p.exists():
@@ -93,7 +95,7 @@ def check(tr, folder, rep, k):
             new = np.array([v not in known for v in h])
             both = ((x.TCP_dataofs > 0) & (x.UDP_len > 0)).values
             yield {"repeat": rep, "fold": k, "device": label, "real": len(g), "generated": len(x), "new_vectors": int(new.sum()),
-                   "ambiguous": sum(v in amb for v in h), "tcp_and_udp": int(both.sum()), "tcp_and_udp_new": int((both & new).sum())}
+                   "ambiguous": sum(v in amb for v in h), "tcp_and_udp": int(both.sum()), "tcp_and_udp_new": int((both & new).sum()), "test_packets_seen": seen}
 
 
 def main():
@@ -115,7 +117,7 @@ def main():
             print(f"{i}/{len(todo)} {name} {s:.0f} s, total {(time.time() - t) / 60:.0f} min", flush=True)
     pred, per, checks = [], [], []
     for rep, k, tr, te in parts:
-        checks += check(tr, folder, rep, k)
+        checks += check(tr, te, folder, rep, k)
         x = tr[F].values.astype(np.float32)
         for size, method in [(0, "none")] + [(s, m) for s in SIZES for m in METHODS]:
             u, v = (x, tr.label.values) if not size else enlarged(tr, folder, rep, k, size, method)
