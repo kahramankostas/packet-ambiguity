@@ -13,7 +13,7 @@ cleaning can reduce the errors that it causes.
       <strong>Don't Panic!</strong> New to IoT traffic analysis or packet ambiguity?<br><br>
       Start with the <a href="HITCHHIKERS_GUIDE.md">Hitchhiker's Guide to IoT Packet Ambiguity</a> for a plain-language, intuition-first walkthrough.
     </td>
-    <td width="220" align="center" valign="middle">
+    <td width="320" align="center" valign="middle">
       <a href="HITCHHIKERS_GUIDE.md">
         <img src="dontpanic.png" alt="Don't Panic - Hitchhiker's Guide to IoT Packet Ambiguity" width="300">
       </a>
